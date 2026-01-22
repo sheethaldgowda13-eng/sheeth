@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student-Hub | Attendance Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* LOGIN PAGE STYLES */
+.login-container {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg,#a78bfa,#f472b6);
+  z-index: 1000;
+}
+
+.login-box {
+  background: rgba(255,255,255,0.9);
+  padding: 30px 25px;
+  border-radius: 18px;
+  width: 320px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.login-box input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.login-box button {
+  width: 100%;
+  padding: 12px;
+  background: #a78bfa;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-box button:hover {
+  background: #7c3aed;
+}
+
+*{box-sizing:border-box;font-family:Inter,Arial,sans-serif;transition:all 0.3s}
+body{
+  margin:0;
+  background: linear-gradient(135deg, #faf5ff, #ede9fe, #e0e7ff);
+  color:#111827;
+}
+
+body.dark {
+  background: linear-gradient(135deg, #1a0b2d, #2c0f4d, #3b0f66);
+  color: #f5f3ff;
+}
+
+.header{
+  text-align:center;
+  padding:30px;
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+  color: #333;
+  position: relative;
+}
+
+.theme-toggle{
+  position:absolute;
+  top:20px;
+  right:20px;
+  font-size:24px;
+  background:none;
+  border:none;
+  cursor:pointer;
+}
+
+.logout-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 8px 15px;
+    background: #fca5a5;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.menu{
+  display:flex;gap:15px;justify-content:center;flex-wrap:wrap;
+  background:rgba(255,255,255,.2);
+  margin:20px;padding:20px;border-radius:18px;
+}
+.menu button{
+  border:none;padding:14px 22px;border-radius:12px;
+  color:#fff;cursor:pointer;font-weight:600;
+}
+.btn-dashboard { background:#a78bfa; }
+.btn-attendance { background:#fca5a5; }
+.btn-add { background:#86efac; color: #333; }
+.btn-view { background:#67e8f9; color: #333; }
+.btn-report { background:#fcd34d; color:#333; }
+
+.container{
+  background:rgba(255,255,255,.5);
+  margin:20px;padding:25px;border-radius:18px;
+  color:#333;
+}
+body.dark .container { background: rgba(50,50,60,0.6); color:#eee; }
+.hidden{display:none}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+}
+.card{
+  background:rgba(255,255,255,.5);
+  padding:20px;border-radius:14px;text-align:center;
+  color:#333;
+  box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+body.dark .card { background: rgba(60,60,70,0.6); color:#eee; }
+.card h3{margin:0;font-size:16px;opacity:.8}
+.card p{font-size:28px;margin:10px 0 0;font-weight:bold}
+
+.filter-bar{
+  display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px
+}
+.filter-bar input, .filter-bar select, .filter-bar button{
+  padding:10px;border-radius:8px;border:1px solid #ddd;
+}
+.filter-bar button{background:#86efac;color:#333;cursor:pointer; border:none;}
+.btn-red{background:#fca5a5!important;color:#fff;}
+.btn-blue{background:#67e8f9!important;color:#333;}
+.btn-orange{background:#fcd34d!important;color:#333;}
+.btn-purple{background:#a78bfa!important;color:#fff;} 
+
+table{width:100%;border-collapse:collapse;margin-top:15px;border-radius:6px;overflow:hidden;}
+th,td{padding:12px;text-align:center;}
+th{background: rgba(255,255,255,0.5);}
+td{background: rgba(255,255,255,0.3);}
+body.dark th{background: rgba(80,80,100,0.6);}
+body.dark td{background: rgba(80,80,100,0.4);}
+
+button.action-btn{
+  padding:5px 10px;margin:2px;border:none;
+  border-radius:5px;cursor:pointer;color:#fff
+}
+.btn-edit{background:#67e8f9;color:#333;}
+.btn-delete{background:#fca5a5;}
+
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.4);
+  display:none;align-items:center;justify-content:center;
+  z-index: 2000;
+}
+.modal-content{
+  background: white;
+  color:#333;
+  padding:25px;
+  width:360px;border-radius:14px;
+}
+body.dark .modal-content { background: #2d1b4d; color: #eee; }
+.modal-content input, .modal-content select{
+  width:100%;padding:10px;margin-bottom:10px;border-radius:6px;border: 1px solid #ddd;
+}
+.modal-content button{
+  width:100%;padding:10px;background:#86efac;
+  border:none;color:#333;border-radius:8px;cursor:pointer;font-weight: bold;
+}
+.close{text-align:right;color:red;cursor:pointer; font-size: 20px;}
+
+.status-btn{
+  padding:8px 16px;
+  border-radius:30px;
+  border:2px solid;
+  background:transparent;
+  cursor:pointer;
+  font-weight:600;
+  margin:0 5px;
+}
+.present-btn{ border-color:#22c55e; color:#22c55e; }
+.present-btn.active{ background:#22c55e; color:white; }
+.absent-btn{ border-color:#ef4444; color:#ef4444; }
+.absent-btn.active{ background:#ef4444; color:white; }
+</style>
+</head>
+
+<body>
+
+<div class="login-container" id="loginPage">
+  <div class="login-box">
+    <h2>🔐 Login</h2>
+    <input type="text" id="loginUser" placeholder="Username">
+    <input type="password" id="loginPass" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p id="loginError" style="color:red; display:none; margin-top:10px;">Invalid credentials</p>
+  </div>
+</div>
+
+<div class="header">
+  <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+  <h1>🎓 Student-Hub</h1>
+  <p style="font-weight:700;letter-spacing:1px">SREE SIDDARAMESHWARA POLYTECHNIC</p>
+  <p style="font-size:14px;opacity:.9">HASSAN ROAD, TIPTUR</p>
+</div>
+
+<div class="menu">
+  <button class="btn-dashboard" onclick="show('dashboard')">Dashboard</button>
+  <button class="btn-attendance" onclick="show('attendance')">Attendance</button>
+  <button class="btn-add" onclick="openModal()">Add Student</button>
+  <button class="btn-view" onclick="show('students')">View Students</button>
+  <button style="background:#60a5fa" onclick="show('classes')">Classes</button>
+  <button class="btn-report" onclick="show('report')">Reports</button>
+</div>
+
+<div class="container" id="dashboard">
+  <h2>📊 Dashboard</h2>
+  <div class="cards">
+    <div class="card"><h3>Total Students</h3><p id="total">0</p></div>
+    <div class="card"><h3>Today's Attendance</h3><p id="todayAttendance">0</p></div>
+    <div class="card"><h3>Attendance Rate</h3><p id="monthAttendance">0%</p></div>
+    <div class="card"><h3>Absent Today</h3><p id="lowAttendance">0</p></div>
+    <div class="card"><h3>Total Classes</h3><p id="totalClasses">0</p></div>
+  </div>
+</div>
+
+<div class="container hidden" id="attendance">
+  <h2>📝 Attendance Management</h2>
+  <div class="filter-bar">
+    <input type="date" id="attDate">
+    <select id="attDept" onchange="render()">
+      <option>All Departments</option>
+      <option>Computer Science and Engineering</option>
+      <option>Electronics and Communication Engineering</option>
+      <option>Electrical and Electronics Engineering</option>
+      <option>Civil Engineering</option>
+      <option>Mechanical Engineering</option>
+      <option>Apparel Design and Fabrication Technology</option>
+    </select>
+    <select id="attYear" onchange="render()">
+      <option>All Years</option>
+      <option>1st Year</option>
+      <option>2nd Year</option>
+      <option>3rd Year</option>
+    </select>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Roll</th><th>Name</th><th>Department</th><th>Status</th></tr>
+    </thead>
+    <tbody id="attendanceBody"></tbody>
+  </table>
+  <div style="margin-top:15px; display:flex; gap:10px; flex-wrap:wrap;">
+    <button onclick="saveAttendance()" class="btn-blue">Save Attendance</button>
+    <button onclick="markAll('Present')" class="btn-orange">Mark All Present</button>
+    <button onclick="markAll('Absent')" class="btn-red">Mark All Absent</button>
+    <button onclick="exportAttendance()" class="btn-purple">📥 Export Attendance</button>
+  </div>
+</div>
+
+<div class="container hidden" id="students">
+  <h2>👨‍🎓 Students List</h2>
+  <input type="text" id="searchStudent" placeholder="Search students by name or ID..." style="width:100%;padding:12px;margin-bottom:15px;border-radius:8px;border:1px solid #ddd" onkeyup="searchStudents()">
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Department</th><th>Year</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="studentBody"></tbody>
+  </table>
+</div>
+
+<div class="container hidden" id="classes">
+  <h2>🏫 Classes Management</h2>
+  <div class="filter-bar">
+    <select id="classDept" onchange="loadYears()"><option value="">Select Department</option></select>
+    <select id="classYear" onchange="loadSemesters()"><option value="">Select Year</option></select>
+    <select id="classSem" onchange="loadSubjects()"><option value="">Select Semester</option></select>
+    <select id="classSubject"><option value="">Select Subject</option></select>
+    <button onclick="addClass()" class="btn-blue">Add Class</button>
+    <button onclick="exportClasses()" class="btn-orange">📥 Export Classes</button>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Department</th><th>Year</th><th>Semester</th><th>Subject</th><th>Action</th></tr>
+    </thead>
+    <tbody id="classBody"></tbody>
+  </table>
+</div>
+
+<div class="container hidden" id="report">
+  <h2>📑 Attendance Report</h2>
+  <div class="cards" style="margin-bottom:20px">
+    <div class="card"><h3>Total Students</h3><p id="reportTotal">0</p></div>
+    <div class="card"><h3>Present</h3><p id="reportPresent">0</p></div>
+    <div class="card"><h3>Absent</h3><p id="reportAbsent">0</p></div>
+  </div>
+  <button onclick="exportAttendance()" style="padding:12px 20px; background:#67e8f9; color:#333; border:none; border-radius:12px; cursor:pointer; font-weight: bold;">📥 Export CSV Report</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="close" onclick="closeModal()">✖</div>
+    <h3 id="modalTitle">Add Student</h3>
+    <input id="fullName" placeholder="Full Name *">
+    <input id="studentId" placeholder="Student ID *">
+    <input id="email" placeholder="Email *">
+    <input id="phone" placeholder="Phone">
+    <select id="dept">
+      <option value="">Select Department *</option>
+      <option>Computer Science and Engineering</option>
+      <option>Electronics and Communication Engineering</option>
+      <option>Electrical and Electronics Engineering</option>
+      <option>Civil Engineering</option>
+      <option>Mechanical Engineering</option>
+      <option>Apparel Design and Fabrication Technology</option>
+    </select>
+    <select id="year">
+      <option value="">Select Year *</option>
+      <option>1st Year</option>
+      <option>2nd Year</option>
+      <option>3rd Year</option>
+    </select>
+    <button onclick="saveStudent()">Save Student</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA PERSISTENCE (BACKEND) ================= */
+let students = JSON.parse(localStorage.getItem('sh_students')) || [];
+let classes = JSON.parse(localStorage.getItem('sh_classes')) || [];
+let editIndex = null;
+
+function syncToLocalStorage() {
+    localStorage.setItem('sh_students', JSON.stringify(students));
+    localStorage.setItem('sh_classes', JSON.stringify(classes));
+    updateDashboard();
+}
+
+/* ================= LOGIN LOGIC ================= */
+function login() {
+    if(loginUser.value === "admin" && loginPass.value === "1234") {
+        document.getElementById("loginPage").style.display = "none";
+        show('dashboard');
+    } else {
+        loginError.style.display = "block";
+    }
+}
+
+function logout() {
+    document.getElementById("loginPage").style.display = "flex";
+    document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+}
+
+/* ================= NAVIGATION ================= */
+function show(id) {
+    document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    render();
+    if(id === 'classes') renderClasses();
+}
+
+/* ================= STUDENT MANAGEMENT ================= */
+function openModal(index = null) {
+    editIndex = index;
+    if(index !== null) {
+        const s = students[index];
+        fullName.value = s.name;
+        studentId.value = s.id;
+        email.value = s.email;
+        phone.value = s.phone;
+        dept.value = s.dept;
+        year.value = s.year;
+        modalTitle.innerText = "Edit Student";
+    } else {
+        clearStudentForm();
+        modalTitle.innerText = "Add Student";
+    }
+    modal.style.display = "flex";
+}
+
+function closeModal() { modal.style.display = "none"; }
+
+function clearStudentForm() {
+    fullName.value = ""; studentId.value = ""; email.value = "";
+    phone.value = ""; dept.value = ""; year.value = "";
+}
+
+function saveStudent() {
+    if(!fullName.value || !studentId.value || !dept.value) return alert("Missing required fields");
+    const data = {
+        id: studentId.value,
+        name: fullName.value,
+        email: email.value,
+        phone: phone.value,
+        dept: dept.value,
+        year: year.value,
+        status: (editIndex !== null) ? students[editIndex].status : "Present"
+    };
+
+    if(editIndex !== null) students[editIndex] = data;
+    else students.push(data);
+
+    syncToLocalStorage();
+    closeModal();
+    render();
+}
+
+function deleteStudent(i) {
+    if(confirm("Are you sure you want to delete this student?")) {
+        students.splice(i, 1);
+        syncToLocalStorage();
+        render();
+    }
+}
+
+/* ================= ATTENDANCE LOGIC ================= */
+function setStatus(index, status) {
+    students[index].status = status;
+    syncToLocalStorage();
+    render();
+}
+
+function markAll(status) {
+    const selectedDept = attDept.value;
+    const selectedYear = attYear.value;
+    students.forEach(s => {
+        const matchDept = (selectedDept === "All Departments" || s.dept === selectedDept);
+        const matchYear = (selectedYear === "All Years" || s.year === selectedYear);
+        if(matchDept && matchYear) s.status = status;
+    });
+    syncToLocalStorage();
+    render();
+}
+
+function saveAttendance() {
+    syncToLocalStorage();
+    alert("Attendance data saved to local database!");
+}
+
+/* ================= RENDERING ================= */
+function render() {
+    studentBody.innerHTML = students.map((s, i) => `
+        <tr><td>${s.id}</td><td>${s.name}</td><td>${s.dept}</td><td>${s.year}</td>
+        <td><button class="action-btn btn-edit" onclick="openModal(${i})">Edit</button> 
+        <button class="action-btn btn-delete" onclick="deleteStudent(${i})">Delete</button></td></tr>
+    `).join("");
+
+    const filtered = students.filter(s => 
+        (attDept.value === "All Departments" || s.dept === attDept.value) &&
+        (attYear.value === "All Years" || s.year === attYear.value)
+    );
+
+    attendanceBody.innerHTML = filtered.map((s) => {
+        const globalIdx = students.indexOf(s);
+        return `<tr>
+            <td>${s.id}</td><td>${s.name}</td><td>${s.dept}</td>
+            <td>
+                <button class="status-btn present-btn ${s.status==='Present'?'active':''}" onclick="setStatus(${globalIdx},'Present')">P</button>
+                <button class="status-btn absent-btn ${s.status==='Absent'?'active':''}" onclick="setStatus(${globalIdx},'Absent')">A</button>
+            </td>
+        </tr>`;
+    }).join("");
+
+    updateDashboard();
+}
+
+function updateDashboard() {
+    const totalCount = students.length;
+    const presentCount = students.filter(s => s.status === "Present").length;
+    const absentCount = totalCount - presentCount;
+
+    document.getElementById("total").innerText = totalCount;
+    document.getElementById("todayAttendance").innerText = presentCount;
+    document.getElementById("totalClasses").innerText = classes.length;
+    document.getElementById("lowAttendance").innerText = absentCount;
+    document.getElementById("monthAttendance").innerText = totalCount ? Math.round((presentCount/totalCount)*100) + "%" : "0%";
+    
+    document.getElementById("reportTotal").innerText = totalCount;
+    document.getElementById("reportPresent").innerText = presentCount;
+    document.getElementById("reportAbsent").innerText = absentCount;
+}
+
+/* ================= CLASS MANAGEMENT ================= */
+function addClass() {
+    if(!classSubject.value || !classDept.value) return alert("Select all class details");
+    classes.push({
+        dept: classDept.value,
+        year: classYear.value,
+        sem: classSem.value,
+        subject: classSubject.value
+    });
+    syncToLocalStorage();
+    renderClasses();
+}
+
+function renderClasses() {
+    classBody.innerHTML = classes.map((c, i) => `
+        <tr><td>${c.dept}</td><td>${c.year}</td><td>${c.sem}</td><td>${c.subject}</td>
+        <td><button class="action-btn btn-delete" onclick="deleteClass(${i})">Delete</button></td></tr>
+    `).join("");
+}
+
+function deleteClass(i) {
+    if(confirm("Delete this class?")) {
+        classes.splice(i, 1);
+        syncToLocalStorage();
+        renderClasses();
+    }
+}
+
+/* ================= SEARCH & EXPORT ================= */
+function searchStudents() {
+    const q = searchStudent.value.toLowerCase();
+    const filtered = students.filter(s => s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+    studentBody.innerHTML = filtered.map((s) => {
+        const i = students.indexOf(s);
+        return `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.dept}</td><td>${s.year}</td>
+        <td><button class="action-btn btn-edit" onclick="openModal(${i})">Edit</button> 
+        <button class="action-btn btn-delete" onclick="deleteStudent(${i})">Delete</button></td></tr>`;
+    }).join("");
+}
+
+function exportAttendance() {
+    if(students.length === 0) return alert("No students found!");
+    let csv = "ID,Name,Dept,Year,Status\n";
+    students.forEach(s => csv += `${s.id},${s.name},${s.dept},${s.year},${s.status}\n`);
+    downloadCSV(csv, `Attendance_Report_${new Date().toLocaleDateString()}.csv`);
+}
+
+function exportClasses() {
+    if(classes.length === 0) return alert("No classes to export!");
+    let csv = "Department,Year,Semester,Subject\n";
+    classes.forEach(c => csv += `${c.dept},${c.year},${c.sem},${c.subject}\n`);
+    downloadCSV(csv, `Classes_List_${new Date().toLocaleDateString()}.csv`);
+}
+
+function downloadCSV(csv, filename) {
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', filename);
+    a.click();
+}
+
+/* ================= THEME ================= */
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+    const isDark = document.body.classList.contains("dark");
+    themeBtn.textContent = isDark ? "☀" : "🌙";
+    localStorage.setItem('sh_theme', isDark ? 'dark' : 'light');
+}
+if(localStorage.getItem('sh_theme') === 'dark') {
+    document.body.classList.add("dark");
+    themeBtn.textContent = "☀";
+}
+
+/* ================= CLASS DATA & DROPDOWNS ================= */
+const classData = {
+  "Computer Science and Engineering": {
+    "1st Year": {
+      "1st Sem": ["Engineering Mathematics-1", "IT Skills", "Fundamentals of Electrical & Electronics Engineering", "Basics of Digital Logic and Computer Organization", "Environmental Sustainability"],
+      "2nd Sem": ["Engineering Mathematics-2", "Essential English Communication", "Computer Aided Engineering Graphics", "Thinking Programming With Python", "Indian Constitution"]
+    },
+    "2nd Year": {
+      "3rd Sem": ["Python Programming", "Computer Hardware Maintenance & Administration", "Computer Networks", "Database System Concepts & PL/SQL", "Kannada"],
+      "4th Sem": ["Data Structures With Python", "Operating System & Administration", "Object Oriented Programming & Design With Java", "Software Engineering Principles & Practices", "Indian Constitution"]
+    },
+    "3rd Year": {
+      "5th Sem": ["Artificial Intelligence & Machine Learning"],
+      "6th Sem": ["Project", "Internship"]
+    }
+  },
+  "Electronics and Communication Engineering": {
+    "1st Year": {
+      "1st Sem": ["Engineering Mathematics-1", "IT Skills", "Fundamentals of Electrical & Electronics Engineering", "Digital Electronics-1", "Environmental Sustainability"],
+      "2nd Sem": ["Engineering Mathematics-2", "Essential English Communication", "Computer Aided Engineering Graphics", "Applied Electronics-1", "Indian Constitution"]
+    },
+    "2nd Year": {
+      "3rd Sem": ["Analog Electronics", "Logic Design Using Verilog", "Communication Systems", "Electronic Measurements & Testing Techniques", "Kannada"],
+      "4th Sem": ["PCB Design & Fabrication", "Wireless Communication", "Embedded C Programming", "Industrial Automation", "Indian Constitution"]
+    },
+    "3rd Year": {
+      "5th Sem": ["Digital Communication"],
+      "6th Sem": ["Project", "Internship"]
+    }
+  },
+  "Electrical and Electronics Engineering": {
+    "1st Year": {
+      "1st Sem": ["Engineering Mathematics-1", "Computer Aided Engineering Graphics", "Fundamentals of Electrical & Electronics Engineering", "Electrical Wiring Systems & Practice", "Environmental Sustainability"],
+      "2nd Sem": ["Engineering Mathematics-2", "IT Skills", "Essential English Communication", "Concepts of Electrical Circuits", "Indian Constitution"]
+    },
+    "2nd Year": {
+      "3rd Sem": ["Transformers & Alternators", "Transmission & Distribution", "Switchgear & Protection", "Analog & Digital Electronics", "Kannada"],
+      "4th Sem": ["Electric Motors", "Power Electronics", "Fundamentals of Automation Technology", "Computer Aided Electrical Drafting", "Indian Constitution"]
+    },
+    "3rd Year": {
+      "5th Sem": ["Electrical Utility Engineering"],
+      "6th Sem": ["Project", "Internship"]
+    }
+  },
+  "Civil Engineering": {
+    "1st Year": {
+      "1st Sem": ["Engineering Mathematics-1", "Essential English Communication", "IT Skills", "Construction Materials", "Environmental Sustainability"],
+      "2nd Sem": ["Engineering Mathematics-2", "Fundamentals of Electrical & Electronics Engineering", "Civil Engineering Graphics & CAD", "Basic Surveying", "Indian Constitution"]
+    },
+    "2nd Year": {
+      "3rd Sem": ["Engineering Mechanics & Strength of Materials", "Modern Surveying", "Construction Techniques", "Building Drawing Using CADD", "Kannada"],
+      "4th Sem": ["Concrete Technology", "Building Estimating & Valuation", "Site Management", "Design & Detailing of RCC Structures", "Indian Constitution"]
+    },
+    "3rd Year": {
+      "5th Sem": ["Structural Engineering"],
+      "6th Sem": ["Project", "Internship"]
+    }
+  },
+  "Mechanical Engineering": {
+    "1st Year": {
+      "1st Sem": ["Engineering Mathematics-1", "Essential English Communication", "Computer Aided Engineering Drawing", "Concepts of Mechanical Engineering-1", "Environmental Sustainability"],
+      "2nd Sem": ["Engineering Mathematics-2", "IT Skills", "Fundamentals of Electrical & Electronics Engineering", "Concepts of Mechanical Engineering-2", "Indian Constitution"]
+    },
+    "2nd Year": {
+      "3rd Sem": ["Mechanics of Materials", "Machine Tools Technology", "Manufacturing Processes", "Fluid Power Engineering", "Kannada"],
+      "4th Sem": ["Operations Management", "CNC Programming & Machining", "Product Design & Development", "Elements of Industrial Automation", "Indian Constitution"]
+    },
+    "3rd Year": {
+      "5th Sem": ["Design of Machine Elements"],
+      "6th Sem": ["Project", "Internship"]
+    }
+  },
+  "Apparel Design and Fabrication Technology": {
+    "1st Year": {
+      "1st Sem": ["Elements of Sewing Techniques", "Fashion Fundamentals", "Pattern Illustration-1", "Essential English Communication", "Environmental Sustainability"],
+      "2nd Sem": ["Needle Art & Embellishment-1", "Fiber Science", "Pattern Illustration-2", "Fashion Sketching & Painting", "Indian Constitution"]
+    },
+    "2nd Year": {
+      "3rd Sem": ["Pattern Illustration-3", "Surface Embellishment-1", "Yarn Science", "CAD", "Kannada"],
+      "4th Sem": ["Pattern Illustration-4", "Surface Embellishment-2", "Dyeing & Printing", "Pattern & Designing CAD", "Indian Constitution"]
+    },
+    "3rd Year": {
+      "5th Sem": ["Apparel Production & Quality Management"],
+      "6th Sem": ["Project", "Internship"]
+    }
+  }
+};
+
+const dSel = document.getElementById("classDept");
+Object.keys(classData).forEach(d => dSel.innerHTML += `<option>${d}</option>`);
+
+function loadYears() {
+    const ySel = document.getElementById("classYear");
+    ySel.innerHTML = '<option value="">Select Year</option>';
+    if(classData[dSel.value]) {
+        Object.keys(classData[dSel.value]).forEach(y => ySel.innerHTML += `<option>${y}</option>`);
+    }
+}
+function loadSemesters() {
+    const sSel = document.getElementById("classSem");
+    sSel.innerHTML = '<option value="">Select Semester</option>';
+    if(classData[dSel.value] && classData[dSel.value][classYear.value]) {
+        Object.keys(classData[dSel.value][classYear.value]).forEach(s => sSel.innerHTML += `<option>${s}</option>`);
+    }
+}
+function loadSubjects() {
+    const subSel = document.getElementById("classSubject");
+    subSel.innerHTML = '<option value="">Select Subject</option>';
+    if(classData[dSel.value] && classData[dSel.value][classYear.value] && classData[dSel.value][classYear.value][classSem.value]) {
+        classData[dSel.value][classYear.value][classSem.value].forEach(sub => subSel.innerHTML += `<option>${sub}</option>`);
+    }
+}
+
+document.getElementById('attDate').valueAsDate = new Date();
+updateDashboard();
+</script>
+</body>
+</html>
